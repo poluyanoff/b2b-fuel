@@ -1110,6 +1110,10 @@ html[data-var="a"] #page-newdriver #dp-personal{display:none}
 .swap-g--blk[hidden]{display:none}
 
 /* ---- второе будущее: блокировка и уведомление у каждого ограничения ---- */
+/* выбранное правило показывается, но не правится */
+.restr-lock .tbl,.restr-lock [data-flags]{pointer-events:none}
+.restr-lock .tbl .clear,.restr-lock .tbl .pxy-edit{display:none}
+.restr-lock .tbl .row,.restr-lock [data-flags]{opacity:.6}
 .rchips{display:none;align-items:center;gap:8px;flex:0 0 auto}
 .rchip{border:0;background:var(--field);color:var(--text2);height:32px;padding:0 14px;
   border-radius:10px;font-size:14px;line-height:1;font-family:inherit;cursor:pointer;white-space:nowrap}
@@ -1122,7 +1126,8 @@ html[data-var="c"] .setflags{display:none!important}
 html[data-var="c"] .stack--always .row{margin-top:20px}
 html[data-var="c"] .stack--always .tbl{margin-top:20px}
 /* карточка правила шире сайдбара — поле остаётся во всю ширину блока */
-#page-rulecard .stack--always{--ctl:456px}
+#page-rulecard .stack--always,
+#page-newdriver .stack--always{--ctl:456px}
 /* в сайдбаре и на мобиле пара чипов не помещается рядом — уходит под поле */
 html[data-var="c"] #sbar-body .tbl .row{flex-wrap:wrap}
 html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
@@ -1472,7 +1477,7 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
       </span>
     </div>
 
-    <div class="nbar" data-notify hidden><div class="nbar-hint">Уведомления получат все сотрудники с доступом к Топливу</div></div>
+    
   </div>
 
   <div class="actions dp-actions">
@@ -1654,7 +1659,10 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
     </div>
   </div>
 
-  <!-- ============================ БЫЛО ============================ -->
+  <!-- ограничения: наполняется из tpl-dp -->
+  <section class="screen" data-var="b" data-dpv="b"></section>
+
+<!-- ============================ БЫЛО ============================ -->
 <section class="screen" id="scr-a" data-var="a">
 
   <div class="card">
@@ -1733,7 +1741,7 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
   <div class="card">
     <h2>Ограничения</h2>
     <div data-restr></div>
-    <div class="nbar"><div class="nbar-hint">Уведомления получат все сотрудники с доступом к Топливу</div></div>
+    
   </div>
   <div class="card">
     <div class="rc-head"><h2>Водители <span class="cnt-dim" id="rc-cnt"></span></h2></div>
@@ -1899,7 +1907,7 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
         <div class="fld fld--flat"><label>Фамилия, имя и отчество</label><input id="wz-fio" value=""></div>
         <div class="fld fld--flat"><label>Телефон</label><input id="wz-phone" value=""></div>
       </div>
-      <p class="wz-note">Ограничения можно настроить позже — в карточке водителя или применив правило.</p>
+      <p class="wz-note">Ограничения можно настроить позже — в карточке водителя или применив правило: топливо, АЗС, лимиты, время и количество заправок.</p>
     </div>
     <div class="modal-foot modal-foot--right">
       <button class="btn-link" type="button" data-close-modal>Отмена</button>
@@ -1940,7 +1948,6 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
     <div class="sbar-head"><span id="sbar-title">Водитель</span>
       <button class="modal-x" type="button" data-sbar-close aria-label="Закрыть"><svg class="i i--sm"><use href="#i-x"/></svg></button></div>
     <div class="sbar-body" id="sbar-body">
-      <section class="screen" data-var="b" data-dpv="b"></section>
     </div>
     <div class="sbar-foot" id="sbar-foot"></div>
   </aside>
@@ -1971,7 +1978,7 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
 <div class="modal" id="dpsave-modal" hidden>
   <div class="modal-bd" data-close-modal></div>
   <div class="modal-win modal-win--ask" role="dialog" aria-modal="true">
-    <div class="modal-head"><span>Как сохранить ограничения</span>
+    <div class="modal-head"><span id="dps-h">Как сохранить ограничения</span>
       <button class="modal-x" type="button" data-close-modal aria-label="Закрыть"><svg class="i i--sm"><use href="#i-x"/></svg></button></div>
     <div class="modal-body">
       <div class="pick" id="dps-list"></div>
@@ -3331,8 +3338,9 @@ function stackify(api,host,narrow){
       '<div class="setflags" data-flags>'+
       '<label class="chk"><input type="checkbox" data-flag="ntf"><span class="box"></span>'+
       '<span class="flag-t">Сообщать о нарушениях</span>'+
-      '<span class="tico tico--help" data-tip="Пришлём сообщение о каждой заправке, которая нарушает '+
-      'ограничения, — даже если операция прошла."><svg class="i i--sm"><use href="#i-help"/></svg></span></label></div>');
+      '<span class="tico tico--help" data-tip="Пришлём сообщение о каждой заправке, которая нарушила '+
+      'ограничения. Уведомления получат все сотрудники с доступом к Топливу."'+
+      '><svg class="i i--sm"><use href="#i-help"/></svg></span></label></div>');
     api.root.querySelector('[data-flags]').addEventListener('change',e=>{
       const inp=e.target.closest('[data-flag]'); if(!inp) return;
       api.flags[inp.dataset.flag]=inp.checked;
@@ -3449,7 +3457,7 @@ const allRestr=()=>[restrRule,restrMass].concat(DPV.map(v=>dpv[v]&&dpv[v].api)).
 /* ---- страница водителя: три варианта блока ограничений ---- */
 const DPV=['b'];
 const STACK=v=>v==='b';
-const SBAR=v=>v==='b';                   /* карточка водителя в сайдбаре */
+const SBAR=v=>false;                     /* в MVP карточка водителя — обычная страница */
 const DPV_NAME={b:''};
 const T_KEYS=['f','s','lim','tm','cnt'];
 const ROW_OF={f:'fuel',s:'st',lim:'limits',tm:'sched',cnt:'count'};
@@ -3484,7 +3492,7 @@ DPV.forEach(v=>{
 
   /* ---- варианты 4 и 5: череда полей, сложные настройки — в модалках ---- */
   if(STACK(v)){
-    stackify(api,sec,SBAR(v));
+    stackify(api,sec,true);   /* череда полей на любой ширине */
     if(SBAR(v)){
       /* блок ограничений можно спрятать под галочку — так он выглядит в Оридже */
       const card=sec.querySelector('.card'), wrap=document.createElement('div');
@@ -3750,7 +3758,10 @@ function paintChrome(){
   o.acts.querySelector('[data-warn]').hidden=true;
 
   /* в шестом варианте карточкой уведомлений управляет галочка «сообщать» */
-  o.q('[data-notify]').hidden=empty||(o.api.flags?!o.api.flags.ntf:false);
+  const nb=o.q('[data-notify]'); if(nb) nb.hidden=empty||(o.api.flags?!o.api.flags.ntf:false);
+
+  /* правило в карточке водителя не редактируется — поля только показывают его значения */
+  o.api.root.classList.toggle('restr-lock',!!r);
 }
 
 /* ---- оболочка пятого варианта: сайдбар вместо отдельной страницы ---- */
@@ -3842,55 +3853,42 @@ document.getElementById('dp-back').addEventListener('click',()=>showScreen(dpBac
 /* ---- вариант 4: выбор в модалке при сохранении ---- */
 let dpsSel='own', dpsVar='b';
 function dpChanged(){ return dpSnap()!==dpBase; }
+/* набрал руками ровно то, что уже описано правилом */
+function ruleMatching(t){
+  if(!t||tEmpty(t)) return null;
+  return RULES.find(r=>!tEmpty(r.t)&&tDiff(t,r.t).length===0)||null;
+}
+let dpsJoin=null;
 function dpSaveClick(v){
   dpSync();
-  if(!STACK(v)) return doSave();
-  const r=dp.ruleId?RULE(dp.ruleId):null;
-  const need=dpChanged()&&((r&&dp.edited)||(!r&&!!dp.t));
-  need?openSaveDecision(v):doSave();
+  if(dp.ruleId) return doSave();            /* правило выбрано — решать нечего */
+  const m=ruleMatching(dp.t);
+  m?openJoinDecision(m):doSave();
 }
-function openSaveDecision(v){
-  dpsVar=v;
-  const r=dp.ruleId?RULE(dp.ruleId):null, n=r?drvOf(r.id).length:0;
-  const opts=[
-    {id:'own', t:'Оставить у водителя',
-     s:r?('Значения станут его личными. Правило «'+r.name+'» и остальные его водители не изменятся.')
-        :'Значения будут только у этого водителя'},
-    {id:'new', t:'Сохранить как новое правило',
-     s:'Пригодится, если так же должны заправляться и другие'}];
-  if(r&&n) opts.push({id:'upd', t:'Обновить правило «'+r.name+'»',
-     s:'Изменит ограничения сразу у всех '+n+' '+plural(n)});
-  dpsSel='own';
+function openJoinDecision(r){
+  dpsJoin=r.id; dpsSel='own';
+  document.getElementById('dps-h').textContent='Такое правило уже есть';
   const nm=document.getElementById('dps-name');
   nm.hidden=true; document.querySelector('#dpsave-modal .modal-body').appendChild(nm);
+  const opts=[
+    {id:'join', t:'Добавить в правило «'+r.name+'»',
+     s:'Дальше ограничения водителя будут меняться вместе с правилом'},
+    {id:'own',  t:'Оставить свои настройки',
+     s:'Значения те же, но правило этого водителя не затронет'}];
   document.getElementById('dps-list').innerHTML=opts.map(o=>
     '<button class="pk'+(o.id==='own'?' is-on':'')+'" type="button" data-v="'+o.id+'">'+
     '<span><span class="pt">'+o.t+'</span><span class="pv">'+o.s+'</span></span>'+
     '<svg class="i i--sm pk-ch"><use href="#i-check"/></svg></button>').join('');
-  document.getElementById('dps-nameinp').value=r?(r.name+' — 2'):dpSuggestName();
   openModal('dpsave-modal');
 }
 document.getElementById('dps-list').addEventListener('click',e=>{
   const b=e.target.closest('.pk'); if(!b) return;
   dpsSel=b.dataset.v;
   [...document.querySelectorAll('#dps-list .pk')].forEach(x=>x.classList.toggle('is-on',x===b));
-  const nm=document.getElementById('dps-name');
-  nm.hidden=(dpsSel!=='new');
-  if(dpsSel==='new'){                                  /* поле — сразу под своим пунктом */
-    b.after(nm);
-    setTimeout(()=>{const el=document.getElementById('dps-nameinp'); el.focus(); el.select();},30);
-  }
 });
 document.getElementById('dps-ok').addEventListener('click',()=>{
-  const sel=dpsSel, name=document.getElementById('dps-nameinp').value.trim();
-  closeTopModal();
-  if(sel==='new'){
-    const id='r'+(++ruleSeq);
-    RULES.push({id:id, name:name||'Новое правило', t:clone(dp.t||EMPTY_T)});
-    dp.ruleId=id; dp.edited=false;
-  }else if(sel==='upd'){
-    const r=RULE(dp.ruleId); if(r){ r.t=clone(dp.t||EMPTY_T); dp.edited=false; }
-  }
+  const sel=dpsSel; closeTopModal();
+  if(sel==='join'&&dpsJoin){ dp.ruleId=dpsJoin; dp.edited=false; dp.t=clone(RULE(dpsJoin).t); }
   doSave();
 });
 
@@ -4041,8 +4039,9 @@ document.addEventListener('click',e=>{
 addEventListener('scroll',hideTip,true);
 
 /* ---- старт: открываем страницу водителя, сайдбар при этом закрыт ---- */
+const bootScreen=curScreen;
 dpBoot=true; openDriverPage(0); dpBoot=false;
-if(curScreen!=='driver') showScreen(curScreen);
+if(bootScreen!=='driver') showScreen(bootScreen);
 </script>
 </body>
 </html>
