@@ -1,0 +1,33 @@
+<!-- Дописывается перед </body> в КОПИЮ прототипа. Оригинал не трогать. -->
+<style id="shots-reset">
+  /* анимации гасим жёстко: одного animation-duration:0s мало —
+     кадр ловит элемент в момент выезда и он оказывается сдвинут */
+  *,*::before,*::after{
+    animation:none!important; animation-duration:0s!important; animation-delay:0s!important;
+    transition:none!important; transition-duration:0s!important; transition-delay:0s!important;
+    caret-color:transparent!important;
+  }
+  /* служебные переключатели прототипа в кадре не нужны — перечислить свои */
+  .swap{display:none!important}
+</style>
+<script>
+(function(){
+  function q(){ try{ return new URLSearchParams(location.search).get('state')||''; }catch(e){ return ''; } }
+
+  /* Карта состояний: имя -> функция, приводящая прототип в нужный вид.
+     Пользуйтесь функциями самого прототипа — showScreen, openModal и прочими. */
+  var S = {
+    'main'   : function(){ showScreen('main'); },
+    'dialog' : function(){ showScreen('main'); openModal('confirm'); }
+  };
+
+  var st = q();
+  try {
+    /* если у прототипа есть варианты («было/стало» и подобное) — зафиксировать здесь */
+    (S[st] || S[Object.keys(S)[0]])();
+  } catch(e) {
+    /* ошибка видна в заголовке вкладки и в имени кадра при отладке */
+    document.title = 'ERR ' + e.message;
+  }
+})();
+</script>
