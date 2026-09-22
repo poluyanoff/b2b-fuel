@@ -71,12 +71,12 @@ ls -d "/Applications/Google Chrome.app" && node -v
 
 ```bash
 node ~/.claude/skills/prototype-shots/scripts/shot.js \
-  <shot.html> <папка/десктоп> 1440 900 <states-desktop.txt>
+  <shot.html> <папка/desktop> 1440 900 <states-desktop.txt>
 ```
 
 ```bash
 node ~/.claude/skills/prototype-shots/scripts/shot.js \
-  <shot.html> <папка/мобила> 390 844 <states-mobile.txt> --mobile
+  <shot.html> <папка/mobile> 390 844 <states-mobile.txt> --mobile
 ```
 
 Аргументы: файл, папка, ширина, высота вьюпорта, список кадров. Флаг `--mobile`
