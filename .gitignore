@@ -1,0 +1,8 @@
+# macOS
+.DS_Store
+
+# локальные разрешения Claude Code — у каждой машины свои
+.claude/settings.local.json
+
+# этот файл десктопное приложение всё равно не читает, см. HANDOFF.md
+.mcp.json
