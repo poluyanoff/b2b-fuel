@@ -681,8 +681,12 @@ html[data-var="c"] .rblock{display:none}
 .pk-ch{flex:0 0 auto;color:var(--blue);opacity:0;margin-top:4px}
 .pk.is-on .pk-ch{opacity:1}
 .rc-more{display:none;width:44px;height:44px}
-.stickybar{position:fixed;left:0;right:0;bottom:0;z-index:46;background:#fff;border-top:1px solid var(--line);
-  padding:14px 0;box-shadow:0 -8px 28px rgba(16,20,26,.08);animation:barup .22s cubic-bezier(.2,.8,.3,1)}
+/* плавающий остров: сам бар — прозрачная подложка, белая карточка внутри */
+.stickybar{position:fixed;left:0;right:0;bottom:24px;z-index:46;padding:0 24px;
+  pointer-events:none;animation:barup .22s cubic-bezier(.2,.8,.3,1)}
+.stickybar .wrap{display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  background:#fff;border-radius:26px;padding:16px 20px;pointer-events:auto;
+  box-shadow:0 14px 40px rgba(16,20,26,.16),0 2px 8px rgba(16,20,26,.06)}
 .stickybar[hidden]{display:none}
 .rc-actions{padding-top:4px}
 /* мастер подключения: лимиты под галочкой, синяя плашка про остальное */
@@ -696,7 +700,6 @@ html[data-var="c"] .rblock{display:none}
 .wz-info{display:flex;align-items:flex-start;gap:10px;margin:20px 0 0;padding:14px 16px;
   border-radius:14px;background:#E8F0FD;font-size:15px;line-height:1.4;color:var(--text)}
 .wz-info .i{flex:0 0 auto;color:var(--blue);margin-top:1px}
-.stickybar .wrap{display:flex;justify-content:flex-end}
 @keyframes barup{from{transform:translateY(102%)}to{transform:none}}
 .sel.is-up .sel-pop{top:auto;bottom:calc(100% + 6px)}
 .grow--add{border:0;background:none;text-align:left;color:inherit;width:100%;font:inherit}
@@ -959,9 +962,10 @@ html[data-var="a"] .only-b{display:none}
   .rc-acts{flex:0 0 auto}
   .rc-acts .btn-soft2{display:none}
   .rc-more{display:grid}
-  .stickybar{padding:12px 16px calc(12px + env(safe-area-inset-bottom));bottom:calc(58px + env(safe-area-inset-bottom))}
-  .stickybar .wrap{padding:0}
-  .stickybar .btn{width:100%;height:44px}
+  .stickybar{padding:0 12px;bottom:calc(66px + env(safe-area-inset-bottom))}
+  .stickybar .wrap{padding:12px 14px;border-radius:22px}
+  .stickybar .btn{flex:1 1 auto;height:44px}
+  .stickybar .btn-link{flex:0 0 auto}
   #rmore-modal{align-items:flex-end;padding:0}
   #rmore-modal .modal-win{max-width:none;width:100%;border-radius:20px 20px 0 0;
     animation:msheet .24s cubic-bezier(.2,.8,.3,1)}
@@ -1153,6 +1157,7 @@ html[data-var="c"] .setflags{display:none!important}
 html[data-var="c"] .stack--always .row{margin-top:20px}
 html[data-var="c"] .stack--always .tbl{margin-top:20px}
 /* карточка правила шире сайдбара — поле остаётся во всю ширину блока */
+#page-rulecard .page{padding-bottom:132px}
 #page-rulecard .stack--always,
 #page-newdriver .stack--always{--ctl:456px}
 /* в сайдбаре и на мобиле пара чипов не помещается рядом — уходит под поле */
@@ -1906,7 +1911,10 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
 </div>
 
 
-<div class="stickybar" id="rc-bar" hidden><div class="wrap"><button class="btn" type="button" id="rc-save">Сохранить</button></div></div>
+<div class="stickybar" id="rc-bar" hidden><div class="wrap">
+  <button class="btn" type="button" id="rc-save">Сохранить</button>
+  <button class="btn-link" type="button" id="rc-cancel">Отмена</button>
+</div></div>
 
 <!-- массовая настройка ограничений -->
 <div class="modal" id="mass-modal" hidden>
@@ -3260,6 +3268,15 @@ function saveRule(){
   else apply();
 }
 document.getElementById('rc-save').addEventListener('click',saveRule);
+document.getElementById('rc-cancel').addEventListener('click',()=>{
+  const changed = draft ? true : (ruleBase!==null && ruleSnap()!==ruleBase);
+  const leave=()=>{ draft=null; draftMem=[]; showScreen(ruleBackFrom); };
+  if(!changed) return leave();
+  askConfirm(draft?'Не сохранять правило?':'Отменить изменения?',
+    draft?'Новое правило не будет создано, а выбранные водители останутся как есть.'
+         :'Правило останется таким, каким было до правок.',
+    leave,'Не сохранять');
+});
 document.getElementById('rc-name').addEventListener('input',()=>setTimeout(syncRuleBar,0));
 (function(){
   const box=document.querySelector('#page-rulecard [data-restr]');
