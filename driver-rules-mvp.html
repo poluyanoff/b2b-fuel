@@ -681,11 +681,11 @@ html[data-var="c"] .rblock{display:none}
 .pk-ch{flex:0 0 auto;color:var(--blue);opacity:0;margin-top:4px}
 .pk.is-on .pk-ch{opacity:1}
 .rc-more{display:none;width:44px;height:44px}
-/* плавающий остров: сам бар — прозрачная подложка, белая карточка внутри */
+/* плавающий остров: бар и обёртка прозрачные, белая карточка — по ширине контента */
 .stickybar{position:fixed;left:0;right:0;bottom:24px;z-index:46;padding:0 24px;
   pointer-events:none;animation:barup .22s cubic-bezier(.2,.8,.3,1)}
-.stickybar .wrap{display:flex;align-items:center;justify-content:flex-start;gap:8px;
-  background:#fff;border-radius:26px;padding:16px 20px;pointer-events:auto;
+.island{display:flex;align-items:center;justify-content:flex-start;gap:8px;
+  max-width:840px;background:#fff;border-radius:26px;padding:16px 20px;pointer-events:auto;
   box-shadow:0 14px 40px rgba(16,20,26,.16),0 2px 8px rgba(16,20,26,.06)}
 .stickybar[hidden]{display:none}
 .rc-actions{padding-top:4px}
@@ -963,9 +963,9 @@ html[data-var="a"] .only-b{display:none}
   .rc-acts .btn-soft2{display:none}
   .rc-more{display:grid}
   .stickybar{padding:0 12px;bottom:calc(66px + env(safe-area-inset-bottom))}
-  .stickybar .wrap{padding:12px 14px;border-radius:22px}
-  .stickybar .btn{flex:1 1 auto;height:44px}
-  .stickybar .btn-link{flex:0 0 auto}
+  .island{max-width:none;padding:12px 14px;border-radius:22px}
+  .island .btn{flex:1 1 auto;height:44px}
+  .island .btn-link{flex:0 0 auto}
   #rmore-modal{align-items:flex-end;padding:0}
   #rmore-modal .modal-win{max-width:none;width:100%;border-radius:20px 20px 0 0;
     animation:msheet .24s cubic-bezier(.2,.8,.3,1)}
@@ -1911,10 +1911,10 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
 </div>
 
 
-<div class="stickybar" id="rc-bar" hidden><div class="wrap">
+<div class="stickybar" id="rc-bar" hidden><div class="wrap"><div class="island">
   <button class="btn" type="button" id="rc-save">Сохранить</button>
   <button class="btn-link" type="button" id="rc-cancel">Отмена</button>
-</div></div>
+</div></div></div>
 
 <!-- массовая настройка ограничений -->
 <div class="modal" id="mass-modal" hidden>
