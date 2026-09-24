@@ -609,7 +609,7 @@ html[data-var="c"] .rblock{display:none}
 .grm:hover{color:#E8462F}
 
 /* ---- карточка правила ---- */
-.rc-head{display:flex;align-items:center;justify-content:space-between;gap:16px}
+.rc-head{display:flex;align-items:center;gap:14px}
 .rc-acts{display:flex;gap:10px;flex:0 0 auto}
 .h1-in{font-family:var(--font-h);font-size:36px;line-height:1.15;letter-spacing:-.02em;font-weight:700;
   border:0;background:transparent;padding:3px 10px;margin-left:-10px;border-radius:12px;
@@ -1771,7 +1771,8 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
     
   </div>
   <div class="card">
-    <div class="rc-head"><h2>Водители <span class="cnt-dim" id="rc-cnt"></span></h2></div>
+    <div class="rc-head"><h2>Водители <span class="cnt-dim" id="rc-cnt"></span></h2>
+      <button class="btn-soft2 btn-red" type="button" id="rc-rm-all" hidden><svg class="i i--sm"><use href="#i-trash"/></svg>Убрать всех</button></div>
     <div class="srch"><svg class="i i--sm srch-ic"><use href="#i-search"/></svg>
       <input id="rc-find" placeholder="Найти водителя"><button class="clear clear--static" type="button" data-clear="rc-find"><svg class="i i--xs"><use href="#i-x"/></svg></button></div>
     <div class="rc-drv" id="rc-drivers"></div>
@@ -3152,7 +3153,7 @@ function showRule(){
   document.getElementById('rc-more').hidden=isDraft;
 
   fillT(restrRule, r.t);
-  rcSel.clear(); document.getElementById('rc-find').value='';
+  document.getElementById('rc-find').value='';
   renderRuleDrivers();
   ruleBase=ruleSnap();
   showScreen('rulecard');
@@ -3169,7 +3170,6 @@ function newRule(base){
   draftMem=[]; curRule=draft.id; showRule();
   setTimeout(()=>{const el=document.getElementById('rc-name'); el.focus(); el.select();},80);
 }
-let rcSel=new Set();
 function renderRuleDrivers(){
   const box=document.getElementById('rc-drivers'); if(!box) return;
   box.innerHTML='';
@@ -3177,15 +3177,7 @@ function renderRuleDrivers(){
   const q=(document.getElementById('rc-find').value||'').trim().toLowerCase();
   const list=q?all.filter(d=>(d.n+' '+d.p).toLowerCase().indexOf(q)>=0):all;
   document.getElementById('rc-cnt').textContent=all.length?'· '+all.length:'';
-  rcSel=new Set([...rcSel].filter(i=>all.indexOf(DRIVERS[i])>=0));
-
-  if(rcSel.size){
-    const bar=document.createElement('div'); bar.className='selbar';
-    bar.innerHTML='<span>Выбрано '+rcSel.size+' '+plural(rcSel.size)+'</span>'+
-      '<button class="btn-soft2 btn-red" type="button" id="rc-rm-sel">'+icon('trash','i i--sm')+'Убрать из правила</button>'+
-      '<a class="lnk" id="rc-unsel">Снять выбор</a>';
-    box.appendChild(bar);
-  }
+  document.getElementById('rc-rm-all').hidden=!all.length;
   const add=document.createElement('button');
   add.type='button'; add.className='grow grow--add'; add.id='rc-add';
   add.innerHTML='<span class="wiz-plus"><svg class="i"><use href="#i-plus"/></svg></span>'+
@@ -3203,11 +3195,9 @@ function renderRuleDrivers(){
   list.forEach(d=>{
     const i=DRIVERS.indexOf(d);
     const r=document.createElement('div'); r.className='grow';
-    r.innerHTML='<div class="dc-chk"><label class="chk chk--sm"><input type="checkbox" data-rcs="'+i+'"'+
-      (rcSel.has(i)?' checked':'')+'><span class="box"></span></label></div>'+whoL(d)+
+    r.innerHTML=whoL(d)+
       '<button class="grm" type="button" data-rm="'+i+'" aria-label="Убрать из правила">'+icon('x','i i--sm')+'</button>';
     r.addEventListener('click',e=>{
-      if(e.target.closest('.chk')) return;
       if(e.target.closest('[data-rm]')){
         if(draft){ draftMem=draftMem.filter(x=>x!==i); renderRuleDrivers(); }
         else askLanding(i);
@@ -3221,21 +3211,14 @@ function renderRuleDrivers(){
 document.getElementById('rc-find').addEventListener('input',()=>{
   searchLater('rc',document.getElementById('rc-drivers'),4,renderRuleDrivers);
 });
-document.getElementById('rc-drivers').addEventListener('change',e=>{
-  const c=e.target.closest('[data-rcs]'); if(!c) return;
-  const i=+c.dataset.rcs;
-  c.checked?rcSel.add(i):rcSel.delete(i);
-  renderRuleDrivers();
-});
-document.getElementById('rc-drivers').addEventListener('click',e=>{
-  if(e.target.closest('#rc-unsel')){ rcSel.clear(); renderRuleDrivers(); return; }
-  if(!e.target.closest('#rc-rm-sel')) return;
-  const sel=[...rcSel];
-  if(draft){ draftMem=draftMem.filter(x=>sel.indexOf(x)<0); rcSel.clear(); renderRuleDrivers(); return; }
-  const from=curRule;
-  openPick('Куда перевести '+sel.length+' '+plural(sel.length)+'?', landOpts(from), v=>{
-    sel.forEach(i=>{ const src=clone(effT(DRIVERS[i])); land(DRIVERS[i],v,src); if(v==='__own') DRIVERS[i].from=from; });
-    rcSel.clear(); renderAll();
+/* убрать всех разом — но не в «без ограничений»: куда переводим, спрашиваем */
+document.getElementById('rc-rm-all').addEventListener('click',()=>{
+  const all=curMembers(); if(!all.length) return;
+  if(draft){ draftMem=[]; renderRuleDrivers(); return; }
+  const from=curRule, idx=all.map(d=>DRIVERS.indexOf(d));
+  openPick('Куда перевести '+idx.length+' '+plural(idx.length)+'?', landOpts(from), v=>{
+    idx.forEach(i=>{ const src=clone(effT(DRIVERS[i])); land(DRIVERS[i],v,src); if(v==='__own') DRIVERS[i].from=from; });
+    renderAll();
   });
 });
 document.getElementById('rc-back').addEventListener('click',()=>showScreen(ruleBackFrom));
