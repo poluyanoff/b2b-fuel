@@ -213,6 +213,13 @@ h1{font-size:36px;line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;font-we
 .num--sm{width:104px;flex:0 0 auto;padding:0 10px;position:relative}
 .num--sm input{text-align:center}
 .num--sm .clear{position:absolute;right:4px;top:50%;transform:translateY(-50%)}
+/* счётчик заправок: шаг вверх-вниз прямо в поле */
+.cnt-step{display:none}
+.stack .cnt-step{display:flex;flex-direction:column;position:absolute;right:0;top:0;bottom:0;width:48px}
+.stack .cnt-step button{flex:1 1 0;border:0;background:transparent;border-radius:10px;
+  font-family:inherit;font-size:22px;line-height:1;color:var(--text);cursor:pointer;padding:0}
+.stack .cnt-step button:hover{background:var(--field-h)}
+.stack .row[data-row="count"] .num--sm .clear{display:none}
 .clear{border:0;background:none;color:var(--muted2);line-height:1;padding:5px;cursor:pointer;visibility:hidden}
 .clear:hover{color:var(--text2)}
 .sel .clear,.fld--float .clear,.sched-wrap .clear{position:absolute;top:50%;transform:translateY(-50%);z-index:2}
@@ -519,12 +526,13 @@ html[data-var="c"] .rblock{display:none}
 /* ---------- mobile ---------- */
 
 /* ================= правила ================= */
-.rtbl{--rcols:minmax(150px,1.1fr) minmax(105px,.8fr) minmax(130px,1fr) minmax(120px,.9fr) minmax(120px,.9fr) 108px 84px 86px}
+.rtbl{--rcols:minmax(210px,1.5fr) minmax(100px,.75fr) minmax(125px,.95fr) minmax(115px,.85fr) minmax(115px,.85fr) 104px 80px 86px}
 .rtbl-head,.rrow{display:grid;grid-template-columns:var(--rcols);gap:20px;align-items:start;padding:0 12px;margin:0 -12px}
 .rtbl-head{font-size:14px;color:var(--muted);padding-top:14px;padding-bottom:14px}
 .rrow{min-height:78px;padding-top:16px;padding-bottom:16px;border-radius:14px;cursor:pointer;border-top:1px solid var(--line)}
 .rrow:hover{background:#F8F9FA}
 .rname{font-size:16px;font-weight:500;min-width:0}
+.rname .rblock{white-space:nowrap}
 .rname .rsub{display:block;font-size:14px;color:var(--muted);font-weight:400;margin-top:3px}
 .rrow--pseudo .rname{font-weight:400}
 .rpseudo{grid-column:2/7;color:var(--muted);font-size:15px;align-self:center}
@@ -627,6 +635,16 @@ html[data-var="c"] .rblock{display:none}
   padding:10px 14px;margin-bottom:8px;font-size:15px}
 .selbar .lnk{margin:0}
 .selbar .btn-soft2{height:38px;margin-left:auto}
+/* имитация запроса: пока «ходим на бэк», показываем скелетон */
+.skel-row{display:flex;align-items:center;gap:14px;padding:16px 12px;border-top:1px solid var(--line)}
+.skel-row:first-child{border-top:0}
+.skel{background:linear-gradient(90deg,#EEF0F2 25%,#F6F7F8 37%,#EEF0F2 63%);
+  background-size:400% 100%;animation:skel 1.2s ease infinite;border-radius:8px}
+@keyframes skel{0%{background-position:100% 50%}100%{background-position:0 50%}}
+.skel-ava{width:38px;height:38px;border-radius:50%;flex:0 0 auto}
+.skel-l{flex:1 1 auto;min-width:0}
+.skel-l i{display:block;height:11px}
+.skel-l i+i{margin-top:8px;width:44%}
 .rc-empty{font-size:15px;color:var(--muted);padding:14px 12px}
 .rulebox{display:flex;align-items:center;gap:16px;background:var(--field);border-radius:16px;padding:14px 16px;margin:0 0 18px}
 .rulebox--warn{background:#FFF6E9}
@@ -667,8 +685,17 @@ html[data-var="c"] .rblock{display:none}
   padding:14px 0;box-shadow:0 -8px 28px rgba(16,20,26,.08);animation:barup .22s cubic-bezier(.2,.8,.3,1)}
 .stickybar[hidden]{display:none}
 .rc-actions{padding-top:4px}
-@media(min-width:761px){ #rc-bar{display:none} }
-@media(max-width:760px){ .rc-actions{display:none} }
+/* мастер подключения: лимиты под галочкой, синяя плашка про остальное */
+.wz-chk{margin-top:18px}
+.wz-lims{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:12px}
+.wz-lims .wz-w2{grid-column:1/-1}
+.seg--unit{display:inline-flex;background:var(--field);border-radius:12px;padding:3px;gap:2px;margin-top:14px}
+.seg--unit button{border:0;background:none;border-radius:10px;height:36px;padding:0 16px;
+  font-family:inherit;font-size:15px;cursor:pointer;color:var(--text2)}
+.seg--unit button.is-on{background:#fff;color:var(--text);box-shadow:0 1px 3px rgba(16,20,26,.10)}
+.wz-info{display:flex;align-items:flex-start;gap:10px;margin:20px 0 0;padding:14px 16px;
+  border-radius:14px;background:#E8F0FD;font-size:15px;line-height:1.4;color:var(--text)}
+.wz-info .i{flex:0 0 auto;color:var(--blue);margin-top:1px}
 .stickybar .wrap{display:flex;justify-content:flex-end}
 @keyframes barup{from{transform:translateY(102%)}to{transform:none}}
 .sel.is-up .sel-pop{top:auto;bottom:calc(100% + 6px)}
@@ -1200,7 +1227,7 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
   /* все поля одной высоты с селектом правила */
   .stack .row>.pxy,.stack .row>.num--sm{height:56px;display:flex;
     flex-direction:column;justify-content:center;padding-top:0;padding-bottom:0}
-  .stack .row[data-row="count"] .num--sm{width:auto;padding-left:14px;padding-right:40px;
+  .stack .row[data-row="count"] .num--sm{width:auto;padding-left:14px;padding-right:56px;
     position:relative;align-items:stretch;gap:0}
   .stack .row[data-row="count"] .num--sm .clear{right:10px}
   .stack .row[data-row="count"] .num--sm input{text-align:left}
@@ -1228,7 +1255,7 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
   /* все поля одной высоты с селектом правила */
   .stack--always .row>.pxy,.stack--always .row>.num--sm{height:56px;display:flex;
     flex-direction:column;justify-content:center;padding-top:0;padding-bottom:0}
-  .stack--always .row[data-row="count"] .num--sm{width:auto;padding-left:14px;padding-right:40px;
+  .stack--always .row[data-row="count"] .num--sm{width:auto;padding-left:14px;padding-right:56px;
     position:relative;align-items:stretch;gap:0}
   .stack--always .row[data-row="count"] .num--sm .clear{right:10px}
   .stack--always .row[data-row="count"] .num--sm input{text-align:left}
@@ -1434,7 +1461,7 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
 
       <div class="row" data-row="count">
         <div class="rt">Заправок в рабочий день не больше</div>
-        <div class="num num--sm"><input inputmode="numeric" placeholder="—" data-lim="count"><button class="clear" type="button" data-reset="count" aria-label="Вернуть по умолчанию"><svg class="i i--xs"><use href="#i-x"/></svg></button></div>
+        <div class="num num--sm"><input inputmode="numeric" placeholder="—" data-lim="count"><button class="clear" type="button" data-reset="count" aria-label="Вернуть по умолчанию"><svg class="i i--xs"><use href="#i-x"/></svg></button><div class="cnt-step" data-step><button type="button" data-cnt="+" aria-label="Больше">+</button><button type="button" data-cnt="-" aria-label="Меньше">−</button></div></div>
         <div class="row-sep"></div>
         <div class="cell-check"><label class="chk"><input type="checkbox" data-f="block"><span class="box"></span><span class="chk-label">Блокировать операцию</span></label></div>
       </div>
@@ -1750,7 +1777,6 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
     <div class="rc-drv" id="rc-drivers"></div>
   </div>
 
-  <div class="actions rc-actions"><button class="btn" type="button" id="rc-save-page">Сохранить</button></div>
 </div></div></div>
 
 <!-- ============================================================ -->
@@ -1904,10 +1930,22 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
     <div class="modal-head"><span>Новый водитель</span><button class="modal-x" type="button" data-close-modal aria-label="Закрыть"><svg class="i i--sm"><use href="#i-x"/></svg></button></div>
     <div class="modal-body">
       <div class="dp-fields">
-        <div class="fld fld--flat"><label>Фамилия, имя и отчество</label><input id="wz-fio" value=""></div>
-        <div class="fld fld--flat"><label>Телефон</label><input id="wz-phone" value=""></div>
+        <div class="fld fld--flat"><label>Фамилия, имя и отчество</label><input id="wz-fio" value="">
+          <button class="clear" type="button" data-clear="wz-fio" aria-label="Очистить"><svg class="i i--xs"><use href="#i-x"/></svg></button></div>
+        <div class="fld fld--flat"><label>Телефон</label><input id="wz-phone" value="">
+          <button class="clear" type="button" data-clear="wz-phone" aria-label="Очистить"><svg class="i i--xs"><use href="#i-x"/></svg></button></div>
       </div>
-      <p class="wz-note">Ограничения можно настроить позже — в карточке водителя или применив правило: топливо, АЗС, лимиты, время и количество заправок.</p>
+      <label class="chk wz-chk"><input type="checkbox" id="wz-lim"><span class="box"></span>
+        <span style="display:block">Настроить лимиты</span></label>
+      <div id="wz-lim-box" hidden>
+        <div class="seg seg--unit"><button type="button" class="is-on" data-wzu="rub">В рублях</button><button type="button" data-wzu="lit">В литрах</button></div>
+        <div class="wz-lims">
+          <div class="fld fld--flat"><label>В день</label><input inputmode="numeric" id="wz-d"></div>
+          <div class="fld fld--flat"><label>В неделю</label><input inputmode="numeric" id="wz-w"></div>
+          <div class="fld fld--flat wz-w2"><label>В месяц</label><input inputmode="numeric" id="wz-m"></div>
+        </div>
+      </div>
+      <p class="wz-info"><svg class="i i--sm"><use href="#i-info"/></svg><span>Позже можно будет ограничить топливо и АЗС, задать время и количество заправок</span></p>
     </div>
     <div class="modal-foot modal-foot--right">
       <button class="btn-link" type="button" data-close-modal>Отмена</button>
@@ -2129,7 +2167,7 @@ function cellB(o,dflt,inline){
 }
 const plainVal=(o,dflt)=>(!o||!o.v)?dflt:(Array.isArray(o.v)?o.v.join(', '):o.v);
 const T_COLS=[['f','Топливо','Все'],['s','АЗС','Все'],['lim','Лимиты','Без лимита'],
-              ['tm','Время заправок','Круглосуточно'],['cnt','Заправок в\u00A0день','—']];
+              ['tm','Время заправок','Круглосуточно'],['cnt','Заправок в\u00A0день','∞']];
 const tCells=(t,cls)=>T_COLS.map((c,i)=>{
   const inner=cellB(t[c[0]],c[2],c[0]==='cnt');
   return cls?inner.replace('class="cel','data-c="'+c[0]+'" class="cel'):inner;
@@ -2309,6 +2347,19 @@ function renderRules(){
     });
     body.appendChild(row);
   });
+}
+/* один и тот же скелетон для обоих списков водителей */
+function skelRows(box,n){
+  box.innerHTML='';
+  for(let i=0;i<n;i++) box.insertAdjacentHTML('beforeend',
+    '<div class="skel-row"><span class="skel skel-ava"></span>'+
+    '<span class="skel-l"><i class="skel" style="width:'+(52+i*6%30)+'%"></i><i class="skel"></i></span></div>');
+}
+/* задержка как у настоящего запроса — чтобы состояние загрузки было видно */
+function searchLater(key,box,rows,done){
+  clearTimeout(searchLater[key]);
+  skelRows(box,rows);
+  searchLater[key]=setTimeout(done,500);
 }
 function renderAll(){ renderRules(); renderDriversB(); renderOut();
   if(curScreen==='rulecard') renderRuleDrivers(); }
@@ -2629,13 +2680,34 @@ document.getElementById('wiz-add').addEventListener('click',()=>{
   if(SBAR(dpVar)){ openDriverPage(null); return; }
   document.getElementById('wz-fio').value='';
   document.getElementById('wz-phone').value='';
+  document.getElementById('wz-lim').checked=false;
+  document.getElementById('wz-lim-box').hidden=true;
+  ['wz-d','wz-w','wz-m'].forEach(id=>document.getElementById(id).value='');
   openModal('wiz-modal');
 });
 document.getElementById('wiz-close').addEventListener('click',()=>showScreen('drivers'));
+document.getElementById('wz-lim').addEventListener('change',e=>{
+  document.getElementById('wz-lim-box').hidden=!e.target.checked;
+});
+document.querySelector('.seg--unit').addEventListener('click',e=>{
+  const b=e.target.closest('[data-wzu]'); if(!b) return;
+  document.querySelectorAll('.seg--unit button').forEach(x=>x.classList.toggle('is-on',x===b));
+});
 document.getElementById('wz-ok').addEventListener('click',()=>{
   const n=document.getElementById('wz-fio').value.trim()||'Новый водитель';
   const p=document.getElementById('wz-phone').value.trim()||'—';
-  DRIVERS.push({n:n,p:p,c:'—',f:'—',s:'—',d:'—',w:'—',m:'—',rule:null,t:null,from:null,chg:null});
+  const on=document.getElementById('wz-lim').checked;
+  const suf=document.querySelector('.seg--unit .is-on').dataset.wzu==='rub'?'₽':'л';
+  const num=id=>(document.getElementById(id).value||'').replace(/[^\d]/g,'');
+  const d=on?num('wz-d'):'', w=on?num('wz-w'):'', m=on?num('wz-m'):'';
+  const lv=[];
+  if(+d) lv.push(fmt(d)+' '+suf+'/день');
+  if(+w) lv.push(fmt(w)+' '+suf+'/нед');
+  if(+m) lv.push(fmt(m)+' '+suf+'/мес');
+  const t=lv.length?{f:{},s:{},lim:{v:lv,b:1,nt:0},tm:{},cnt:{},blk:1,ntf:0}:null;
+  DRIVERS.push({n:n,p:p,c:'—',f:'—',s:'—',
+    d:+d?fmt(d)+' '+suf:'—', w:+w?fmt(w)+' '+suf:'—', m:+m?fmt(m)+' '+suf:'—',
+    rule:null,t:t,from:null,chg:null});
   closeTopModal(); renderAll();
 });
 const saved=loadState();
@@ -3146,7 +3218,9 @@ function renderRuleDrivers(){
     box.appendChild(r);
   });
 }
-document.getElementById('rc-find').addEventListener('input',renderRuleDrivers);
+document.getElementById('rc-find').addEventListener('input',()=>{
+  searchLater('rc',document.getElementById('rc-drivers'),4,renderRuleDrivers);
+});
 document.getElementById('rc-drivers').addEventListener('change',e=>{
   const c=e.target.closest('[data-rcs]'); if(!c) return;
   const i=+c.dataset.rcs;
@@ -3172,8 +3246,8 @@ function ruleSnap(){
 }
 function syncRuleBar(){
   const bar=document.getElementById('rc-bar');
-  if(curScreen!=='rulecard'){ bar.hidden=true; return; }
-  const show = draft ? true : (ruleBase!==null && ruleSnap()!==ruleBase);
+  /* футер прибит к низу: других кнопок сохранения на странице больше нет */
+  const show = curScreen==='rulecard';
   if(show===bar.hidden) bar.hidden=!show;
 }
 function saveRule(){
@@ -3203,7 +3277,6 @@ function saveRule(){
   else apply();
 }
 document.getElementById('rc-save').addEventListener('click',saveRule);
-document.getElementById('rc-save-page').addEventListener('click',saveRule);
 document.getElementById('rc-name').addEventListener('input',()=>setTimeout(syncRuleBar,0));
 (function(){
   const box=document.querySelector('#page-rulecard [data-restr]');
@@ -3314,6 +3387,14 @@ function stackify(api,host,narrow){
   const num=api.root.querySelector('.row[data-row="count"] .num');
   num.insertAdjacentHTML('afterbegin','<span class="cnt-lbl">Заправок в день до</span>');
   num.querySelector('input').placeholder='';
+  num.querySelector('[data-step]').addEventListener('click',e=>{
+    const b=e.target.closest('[data-cnt]'); if(!b) return;
+    const cur=+api.st.lim.count||0;
+    const next=Math.max(0,Math.min(99,cur+(b.dataset.cnt==='+'?1:-1)));
+    api.st.lim.count=next?String(next):'';     /* ноль — это «без ограничения» */
+    api.refresh(); deriveFlags(api); syncStack(api);
+    if(api.onStackEdit) api.onStackEdit();
+  });
 
   /* заголовок колонки и общая политика — для разных способов настройки блокировки */
   const tbl=api.root.querySelector('.tbl');
@@ -3646,6 +3727,7 @@ function dpAct(v,act,fromSave){
   dpSync();
   const o=dpv[v], r=dp.ruleId?RULE(dp.ruleId):null;
   if(act==='revert'&&r){ dp.t=clone(r.t); dp.edited=false; paintDP(); return; }
+  if(act==='gorule'&&r){ openRule(r.id); return; }
   if(act==='new'){
     o.naming=true; o.namingSave=!!fromSave;
     o.q('[data-newname]').value=r?(r.name+' — 2'):dpSuggestName();
@@ -3715,9 +3797,8 @@ function paintChrome(){
   /* подпись всегда занимает свою строку, чтобы поля не прыгали */
   const tag=o.q('[data-rtag]');
   tag.hidden=false;
-  if(r&&dp.edited){ tag.className='rsrc';
-    tag.innerHTML='<span>из правила «'+r.name+'» ·</span>'+
-      '<button class="lnk" type="button" data-act="revert">Вернуть как в правиле</button>'; }
+  if(r){ tag.className='rsrc';
+    tag.innerHTML='<button class="lnk" type="button" data-act="gorule">Открыть правило «'+r.name+'»</button>'; }
   else { tag.className='rsrc is-off'; tag.innerHTML='&nbsp;'; }
 
   /* «снять все» не нужен — эту роль играет крестик в поле правила */
@@ -3991,7 +4072,10 @@ document.getElementById('mass-m-rule').addEventListener('click',()=>{massbar.cla
   document.getElementById('flt-clear').addEventListener('click',e=>{
     e.stopPropagation(); drvFlt.clear(); close(); renderDriversB(); clearSelection();
   });
-  document.getElementById('drv-find').addEventListener('input',()=>{renderDriversB();clearSelection();});
+  document.getElementById('drv-find').addEventListener('input',()=>{
+    searchLater('drv',document.querySelector('[data-body="b"]'),5,
+      ()=>{renderDriversB();clearSelection();});
+  });
   document.getElementById('flt-opts').addEventListener('change',e=>{
     const c=e.target.closest('[data-flt]'); if(!c) return;
     const k=c.dataset.flt;
