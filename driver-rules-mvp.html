@@ -431,6 +431,15 @@ html[data-var="c"] .rblock{display:none}
 .add-restr[hidden]{display:none}
 .add-fields--auto{margin-top:12px}
 .add-fields--auto[hidden]{display:none}
+.adrv-sub{margin:0 0 18px;font-size:16px;color:var(--text2)}
+.adrv-bar{display:flex;align-items:center;justify-content:space-between;gap:16px;margin:16px 0 4px;min-height:36px}
+.adrv-all{margin:0;font-size:16px}
+.selchip{display:inline-flex;align-items:center;gap:8px;border:0;cursor:pointer;
+  background:var(--field);color:var(--text);border-radius:12px;height:36px;padding:0 14px;
+  font-family:inherit;font-size:15px}
+.selchip:hover{background:var(--field-h)}
+.selchip .i{color:var(--muted)}
+.selchip[hidden]{display:none}
 .modal-win--wide{max-width:900px}
 .modal-win--wide .modal-body{padding:0 28px 8px}
 .modal-win--ask{max-width:460px}
@@ -610,6 +619,22 @@ html[data-var="c"] .rblock{display:none}
 
 /* ---- карточка правила ---- */
 .rc-head{display:flex;align-items:center;gap:14px}
+.rc-head .rc-rm-all{margin-left:auto}
+/* удаление — красной ссылкой, а не кнопкой */
+/* время заправок: режимы карточками, разделы подзаголовками */
+.unit--cards{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line2);
+  border-radius:16px;overflow:hidden;margin-bottom:6px}
+.unit--cards .unit-opt{margin:0;padding:16px 18px;gap:12px;align-items:center}
+.unit--cards .unit-opt+.unit-opt{border-left:1px solid var(--line2)}
+.sched-h{font-size:17px;font-weight:700;font-family:var(--font-h);margin:22px 0 12px}
+.i-sched .sched-note{margin:-4px 0 12px;font-size:15px;color:var(--text2)}
+.i-sched .sched-h:last-child{margin-bottom:0}
+.sched-cell .i-holi{margin-top:12px}
+.lnk-red{border:0;background:none;padding:0;font-family:inherit;font-size:16px;
+  color:#E8462F;cursor:pointer;border-radius:8px}
+.lnk-red:hover{color:#C8351F}
+.h1-pen{display:inline-flex;align-items:center;color:var(--muted2);flex:0 0 auto;margin-left:-4px}
+.grm{color:#E8462F}
 .rc-acts{display:flex;gap:10px;flex:0 0 auto}
 .h1-in{font-family:var(--font-h);font-size:36px;line-height:1.15;letter-spacing:-.02em;font-weight:700;
   border:0;background:transparent;padding:3px 10px;margin-left:-10px;border-radius:12px;
@@ -998,7 +1023,7 @@ html[data-var="a"] .only-b{display:none}
 .pick .opt .pt{display:block}
 .adrv .an,.adrv .ap{display:block}
 #pick-modal .modal-win{max-width:540px}
-#adrv-modal .modal-win{max-width:520px}
+#adrv-modal .modal-win{max-width:600px}
 .kv b.kvb{display:flex;align-items:center;gap:10px}
 .kv .fls{display:flex;align-items:center;gap:6px}
 .kv .fls .fl{display:flex}
@@ -1162,16 +1187,19 @@ html[data-var="c"] .stack--always .tbl{margin-top:20px}
 #mass-modal{padding:0}
 #mass-modal .modal-win{max-width:none;max-height:none;width:100%;height:100%;border-radius:0;
   animation:mfade .18s ease}
-#mass-modal .modal-head{padding:24px 32px 14px}
-#mass-modal .modal-body{flex:1 1 auto;padding:0 32px 28px}
-#mass-modal .modal-foot{padding:16px 32px 24px;border-top:1px solid var(--line)}
+#mass-modal .wiz-top{flex:0 0 auto}
+#mass-modal .modal-body{flex:1 1 auto;width:100%;max-width:800px;margin:0 auto;padding:40px 24px 8px}
+#mass-modal .modal-foot{width:100%;max-width:800px;margin:0 auto;padding:20px 24px 48px}
+.mass-h{font-size:36px;line-height:1.15;letter-spacing:-.02em;font-family:var(--font-h);margin:0 0 10px}
+#mass-modal .sub{margin:0 0 24px}
 #mass-modal .mass-foot{display:flex;align-items:center;gap:8px}
 #mass-modal .mass-foot .btn{width:auto}
 #mass-modal .stack--always{--ctl:456px}
 @media(max-width:760px){
-  #mass-modal .modal-head{padding:18px 16px 10px}
-  #mass-modal .modal-body{padding:0 16px 20px}
-  #mass-modal .modal-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+  #mass-modal .wiz-top{padding:14px 16px}
+  #mass-modal .modal-body{padding:16px 16px 8px}
+  #mass-modal .modal-foot{padding:12px 16px calc(24px + env(safe-area-inset-bottom))}
+  .mass-h{font-size:28px}
   #mass-modal .mass-foot .btn{flex:1 1 auto}
 }
 #page-rulecard .stack--always,
@@ -1467,12 +1495,15 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
             <label class="radio unit-opt"><input type="radio" value="any" checked><span class="dot"></span>В любое время</label>
             <label class="radio unit-opt"><input type="radio" value="fixed"><span class="dot"></span>По расписанию</label>
           </div>
-          <div class="sched-note" data-el="i-note">Расписание сверяем с часовым поясом АЗС, на которой заправляется водитель</div>
           <div class="i-sched" data-el="i-body">
+            <div class="sched-h">Рабочий график</div>
             <div class="days days--sm" data-el="i-days"></div>
+            <div class="sched-h">Рабочий день</div>
+            <div class="sched-note" data-el="i-note">Часовой пояс — МСК</div>
             <div class="times">
               <input class="time time--sm" type="time" data-el="i-from"><span class="dash">—</span><input class="time time--sm" type="time" data-el="i-to">
             </div>
+            <div class="sched-h">Исключения</div>
           </div>
           <label class="chk chk--tight i-holi"><input type="checkbox" data-el="i-holi"><span class="box"></span><span>Не работаем в праздники</span>
             <span class="tico tico--q" data-tip="Федеральные праздники по календарю РФ. В праздник график не действует — праздник главнее. Региональные не учитываем."><svg class="i i--sm"><use href="#i-info"/></svg></span></label>
@@ -1781,8 +1812,9 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
   <a class="back" id="rc-back">‹ Назад</a>
   <div class="page-head">
     <input class="h1-in" id="rc-name" value="" aria-label="Название правила" placeholder="Название правила">
+    <span class="h1-pen" aria-hidden="true"><svg class="i i--sm"><use href="#i-pencil"/></svg></span>
     <div class="rc-acts">
-      <button class="btn-soft2 btn-red" type="button" id="rc-del"><svg class="i i--sm"><use href="#i-trash"/></svg>Удалить</button>
+      <button class="lnk-red" type="button" id="rc-del">Удалить</button>
       <button class="ract rc-more" type="button" id="rc-more" aria-label="Ещё"><svg class="i i--sm"><use href="#i-dots"/></svg></button>
     </div>
   </div>
@@ -1793,7 +1825,7 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
   </div>
   <div class="card">
     <div class="rc-head"><h2>Водители <span class="cnt-dim" id="rc-cnt"></span></h2>
-      <button class="btn-soft2 btn-red" type="button" id="rc-rm-all" hidden><svg class="i i--sm"><use href="#i-trash"/></svg>Убрать всех</button></div>
+      <button class="lnk-red rc-rm-all" type="button" id="rc-rm-all" hidden>Удалить всех</button></div>
     <div class="srch"><svg class="i i--sm srch-ic"><use href="#i-search"/></svg>
       <input id="rc-find" placeholder="Найти водителя"><button class="clear clear--static" type="button" data-clear="rc-find"><svg class="i i--xs"><use href="#i-x"/></svg></button></div>
     <div class="rc-drv" id="rc-drivers"></div>
@@ -1934,8 +1966,9 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
 <div class="modal" id="mass-modal" hidden>
   <div class="modal-bd" data-close-modal></div>
   <div class="modal-win modal-win--wide" role="dialog" aria-modal="true" aria-label="Ограничения">
-    <div class="modal-head"><span>Ограничения</span><button class="modal-x" type="button" data-close-modal aria-label="Закрыть"><svg class="i i--sm"><use href="#i-x"/></svg></button></div>
+    <div class="wiz-top"><a class="lnk wiz-close" data-close-modal>Закрыть</a></div>
     <div class="modal-body">
+      <h1 class="mass-h">Ограничения</h1>
       <p class="sub" id="mass-sub">Настройки применятся ко всем выбранным водителям и заменят прежние</p>
       <div class="rulerow">
         <div class="sel" data-rulesel id="mass-rulesel">
@@ -2038,7 +2071,9 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
     <div class="modal-head"><span>Время заправок</span>
       <button class="modal-x" type="button" data-close-modal aria-label="Закрыть"><svg class="i i--sm"><use href="#i-x"/></svg></button></div>
     <div class="modal-body"><div data-slot="sched"></div></div>
-    <div class="modal-foot modal-foot--right"><button class="btn" type="button" data-close-modal>Готово</button></div>
+    <div class="modal-foot modal-foot--right">
+      <button class="btn-link" type="button" data-close-modal>Закрыть</button>
+      <button class="btn" type="button" data-close-modal>Сохранить</button></div>
   </div>
 </div>
 
@@ -2077,17 +2112,22 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
 <!-- добавление водителей в правило -->
 <div class="modal" id="adrv-modal" hidden>
   <div class="modal-bd" data-close-modal></div>
-  <div class="modal-win modal-win--ask" role="dialog" aria-modal="true">
+  <div class="modal-win modal-win--adrv" role="dialog" aria-modal="true">
     <div class="modal-head"><span>Добавить водителей</span>
       <button class="modal-x" type="button" data-close-modal aria-label="Закрыть"><svg class="i i--sm"><use href="#i-x"/></svg></button></div>
     <div class="modal-body">
+      <p class="adrv-sub" id="adrv-sub"></p>
       <div class="srch"><svg class="i i--sm srch-ic"><use href="#i-search"/></svg>
-        <input id="adrv-find" placeholder="Найти водителя"><button class="clear clear--static" type="button" data-clear="adrv-find"><svg class="i i--xs"><use href="#i-x"/></svg></button></div>
+        <input id="adrv-find" placeholder="ФИО или телефон водителя"><button class="clear clear--static" type="button" data-clear="adrv-find"><svg class="i i--xs"><use href="#i-x"/></svg></button></div>
+      <div class="adrv-bar">
+        <button class="selchip" type="button" id="adrv-selchip" hidden><span id="adrv-seln"></span><svg class="i i--xs"><use href="#i-x"/></svg></button>
+        <button class="lnk lnk--flat adrv-all" type="button" id="adrv-all">Выбрать всех</button>
+      </div>
       <div class="adrv" id="adrv-list"></div>
     </div>
     <div class="modal-foot modal-foot--right">
       <button class="btn-link" type="button" data-close-modal>Отмена</button>
-      <button class="btn" type="button" id="adrv-ok">Добавить</button>
+      <button class="btn" type="button" id="adrv-ok">Сохранить</button>
     </div>
   </div>
 </div>
@@ -2513,7 +2553,8 @@ function renderOps(){
     opsList.innerHTML='<div class="rc-empty">Подозрительных операций нет.</div>';
 }
 document.getElementById('chip-susp').addEventListener('click',e=>{
-  opsSusp=!opsSusp; e.currentTarget.classList.toggle('is-on',opsSusp); renderOps();
+  opsSusp=!opsSusp; e.currentTarget.classList.toggle('is-on',opsSusp);
+  searchLater('ops',opsList,4,renderOps);
 });
 
 let curOp=null;
@@ -3208,12 +3249,12 @@ function renderRuleDrivers(){
   const all=curMembers();
   const q=(document.getElementById('rc-find').value||'').trim().toLowerCase();
   const list=q?all.filter(d=>(d.n+' '+d.p).toLowerCase().indexOf(q)>=0):all;
-  document.getElementById('rc-cnt').textContent=all.length?'· '+all.length:'';
+  document.getElementById('rc-cnt').textContent=all.length?String(all.length):'';
   document.getElementById('rc-rm-all').hidden=!all.length;
   const add=document.createElement('button');
   add.type='button'; add.className='grow grow--add'; add.id='rc-add';
   add.innerHTML='<span class="wiz-plus"><svg class="i"><use href="#i-plus"/></svg></span>'+
-    '<div><div class="nm">Новый водитель</div></div>';
+    '<div><div class="nm">Добавить водителя</div></div>';
   box.appendChild(add);
 
   if(!all.length){
@@ -3228,7 +3269,7 @@ function renderRuleDrivers(){
     const i=DRIVERS.indexOf(d);
     const r=document.createElement('div'); r.className='grow';
     r.innerHTML=whoL(d)+
-      '<button class="grm" type="button" data-rm="'+i+'" aria-label="Убрать из правила">'+icon('x','i i--sm')+'</button>';
+      '<button class="grm" type="button" data-rm="'+i+'" aria-label="Убрать из правила">'+icon('trash','i i--sm')+'</button>';
     r.addEventListener('click',e=>{
       if(e.target.closest('[data-rm]')){
         if(draft){ draftMem=draftMem.filter(x=>x!==i); renderRuleDrivers(); }
@@ -3324,27 +3365,57 @@ document.querySelector('#rmore-modal .sheet-list').addEventListener('click',e=>{
 document.getElementById('rules-new').addEventListener('click',()=>newRule(null));
 
 /* ---- состав правила ---- */
-function fillAdrv(){
+let adrvSel=new Set();
+function adrvList(){
   const q=(document.getElementById('adrv-find').value||'').trim().toLowerCase();
   const inRule=draft?draftMem:DRIVERS.map((d,i)=>i).filter(i=>DRIVERS[i].rule===curRule);
   let list=DRIVERS.map((d,i)=>({d:d,i:i})).filter(x=>inRule.indexOf(x.i)<0);
   if(q) list=list.filter(x=>(x.d.n+' '+x.d.p).toLowerCase().indexOf(q)>=0);
+  return {list:list,q:q};
+}
+function fillAdrv(){
+  const {list,q}=adrvList();
   document.getElementById('adrv-list').innerHTML = list.length ? list.map(x=>{
     const st=stateOf(x.d);
-    const sub = st==='rule' ? 'Сейчас: правило «'+RULE(x.d.rule).name+'»'
-              : st==='own'  ? 'Сейчас: свои настройки' : 'Сейчас: без ограничений';
+    const sub = st==='rule' ? 'Установлено правило «'+RULE(x.d.rule).name+'»'
+              : st==='own'  ? 'Свои настройки' : 'Без ограничений';
     return '<label class="opt"><span class="chk" style="min-height:0"><input type="checkbox" data-ai="'+x.i+
-      '"><span class="box"></span></span><span><span class="an">'+x.d.n+'</span><span class="ap">'+sub+'</span></span></label>';
+      '"'+(adrvSel.has(x.i)?' checked':'')+'><span class="box"></span></span>'+
+      '<span><span class="an">'+x.d.n+'</span><span class="ap">'+sub+'</span></span></label>';
   }).join('') : '<div class="rc-empty">'+(q?'Никого не нашли.':'Все водители уже в этом правиле.')+'</div>';
+  adrvBar();
 }
-document.getElementById('adrv-find').addEventListener('input',fillAdrv);
+/* бейдж с числом выбранных и ссылка «выбрать всех» */
+function adrvBar(){
+  const chip=document.getElementById('adrv-selchip');
+  chip.hidden=!adrvSel.size;
+  document.getElementById('adrv-seln').textContent='Выбрано '+adrvSel.size;
+  const {list}=adrvList();
+  document.getElementById('adrv-all').hidden=!list.length||list.every(x=>adrvSel.has(x.i));
+}
+document.getElementById('adrv-find').addEventListener('input',()=>{
+  searchLater('adrv',document.getElementById('adrv-list'),4,fillAdrv);
+});
+document.getElementById('adrv-list').addEventListener('change',e=>{
+  const c=e.target.closest('[data-ai]'); if(!c) return;
+  const i=+c.dataset.ai;
+  c.checked?adrvSel.add(i):adrvSel.delete(i);
+  adrvBar();
+});
+document.getElementById('adrv-all').addEventListener('click',()=>{
+  adrvList().list.forEach(x=>adrvSel.add(x.i)); fillAdrv();
+});
+document.getElementById('adrv-selchip').addEventListener('click',()=>{ adrvSel.clear(); fillAdrv(); });
 document.getElementById('rc-drivers').addEventListener('click',e=>{
   if(!e.target.closest('#rc-add')) return;
-  document.getElementById('adrv-find').value=''; fillAdrv();
+  document.getElementById('adrv-find').value='';
+  adrvSel.clear();
+  document.getElementById('adrv-sub').textContent='В правило «'+(curRuleObj()||{name:''}).name+'»';
+  fillAdrv();
   openModal('adrv-modal');
 });
 document.getElementById('adrv-ok').addEventListener('click',()=>{
-  const sel=[...document.querySelectorAll('#adrv-list input:checked')].map(x=>+x.dataset.ai);
+  const sel=[...adrvSel];
   closeTopModal();
   if(!sel.length) return;
   if(draft){ sel.forEach(i=>{ if(draftMem.indexOf(i)<0) draftMem.push(i); }); renderRuleDrivers(); return; }
@@ -4078,14 +4149,22 @@ document.getElementById('mass-m-own').addEventListener('click',()=>{massbar.clas
 document.getElementById('mass-save').addEventListener('click',()=>{
   const sel=massSel.slice();
   if(!sel.length){ closeTopModal(); return; }
-  const apply=id=>{
-    closeTopModal();
+  const write=id=>{
+    closeAnyModal();
     const t=serialize(restrMass);
     sel.forEach(i=>{ const d=DRIVERS[i];
       if(id){ land(d,id); }
       else { d.rule=null; d.from=null; d.chg=null; d.t=tEmpty(t)?null:clone(t); }
     });
     renderAll(); clearSelection();
+  };
+  /* у части выбранных ограничения уже есть — предупреждаем, что заменим */
+  const apply=id=>{
+    const had=sel.filter(i=>stateOf(DRIVERS[i])!=='free').length;
+    if(!had) return write(id);
+    askConfirm('Заменим текущие ограничения',
+      'У '+had+' из '+sel.length+' выбранных ограничения уже настроены. Новые заменят их полностью.',
+      ()=>write(id),'Заменить');
   };
   if(massRule) return apply(massRule);
   const m=ruleMatching(serialize(restrMass));
