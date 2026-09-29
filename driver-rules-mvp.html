@@ -290,7 +290,7 @@ h1{font-size:36px;line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;font-we
 .dtbl--tobe .drow{align-items:start;min-height:0}
 .dtbl--tobe .dwho{align-items:flex-start}
 .dtbl--tobe .dc-chk{padding-top:9px}
-.rlink{color:var(--text);cursor:pointer;border-bottom:1px solid var(--muted2)}
+.rlink{color:var(--text);cursor:pointer;border-bottom:1px dashed var(--muted2)}
 .rlink:hover{border-bottom-color:var(--text2)}
 .rcell{min-width:0;font-size:16px}
 .rcell .rsub2{display:block;font-size:13px;color:var(--muted);margin-top:3px}
@@ -1158,6 +1158,22 @@ html[data-var="c"] .stack--always .row{margin-top:20px}
 html[data-var="c"] .stack--always .tbl{margin-top:20px}
 /* карточка правила шире сайдбара — поле остаётся во всю ширину блока */
 #page-rulecard .page{padding-bottom:132px}
+/* массовая настройка разворачивается на весь экран */
+#mass-modal{padding:0}
+#mass-modal .modal-win{max-width:none;max-height:none;width:100%;height:100%;border-radius:0;
+  animation:mfade .18s ease}
+#mass-modal .modal-head{padding:24px 32px 14px}
+#mass-modal .modal-body{flex:1 1 auto;padding:0 32px 28px}
+#mass-modal .modal-foot{padding:16px 32px 24px;border-top:1px solid var(--line)}
+#mass-modal .mass-foot{display:flex;align-items:center;gap:8px}
+#mass-modal .mass-foot .btn{width:auto}
+#mass-modal .stack--always{--ctl:456px}
+@media(max-width:760px){
+  #mass-modal .modal-head{padding:18px 16px 10px}
+  #mass-modal .modal-body{padding:0 16px 20px}
+  #mass-modal .modal-foot{padding:12px 16px calc(14px + env(safe-area-inset-bottom))}
+  #mass-modal .mass-foot .btn{flex:1 1 auto}
+}
 #page-rulecard .stack--always,
 #page-newdriver .stack--always{--ctl:456px}
 /* в сайдбаре и на мобиле пара чипов не помещается рядом — уходит под поле */
@@ -1836,14 +1852,12 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
     <button class="mass-btn" type="button"><span class="mass-ic"><svg class="i i--sm"><use href="#i-sliders"/></svg></span>Настроить лимиты</button>
   </span>
   <span class="screen" data-var="b">
-    <button class="mass-btn" type="button" id="mass-restr-btn"><span class="mass-ic"><svg class="i i--sm"><use href="#i-sliders"/></svg></span>Применить правило</button>
     <button class="mass-btn" type="button" id="mass-own-btn"><span class="mass-ic"><svg class="i i--sm"><use href="#i-pencil"/></svg></span>Настроить ограничения</button>
   </span>
   <button class="mass-icon" type="button" aria-label="Удалить"><svg class="i i--sm"><use href="#i-trash"/></svg></button>
   <button class="mass-icon" type="button" id="mass-close" aria-label="Снять выделение"><svg class="i i--sm"><use href="#i-x"/></svg></button>
   <div class="mass-m">
     <div class="mass-m-list">
-      <button type="button" id="mass-m-rule"><svg class="i"><use href="#i-sliders"/></svg>Применить правило</button>
       <button type="button" id="mass-m-own"><svg class="i"><use href="#i-pencil"/></svg>Настроить ограничения</button>
       <button type="button"><svg class="i"><use href="#i-trash"/></svg>Удалить</button>
       <button type="button" id="mass-m-clear"><svg class="i"><use href="#i-x"/></svg>Снять выбор и закрыть</button>
@@ -1923,11 +1937,18 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
     <div class="modal-head"><span>Ограничения</span><button class="modal-x" type="button" data-close-modal aria-label="Закрыть"><svg class="i i--sm"><use href="#i-x"/></svg></button></div>
     <div class="modal-body">
       <p class="sub" id="mass-sub">Настройки применятся ко всем выбранным водителям и заменят прежние</p>
+      <div class="rulerow">
+        <div class="sel" data-rulesel id="mass-rulesel">
+          <button class="sel-btn" type="button"><span class="l">Правило</span><span class="v" data-rulev>Не выбрано</span></button>
+          <button class="clear" type="button" data-ruleclear aria-label="Отвязать от правила" hidden><svg class="i i--xs"><use href="#i-x"/></svg></button>
+          <div class="sel-pop"><div class="sel-head"><span>Правило</span><button data-close>Готово</button></div><div data-ruleopts></div></div>
+        </div>
+      </div>
       <div data-restr></div>
     </div>
-    <div class="modal-foot modal-foot--right">
-      <button class="btn-link" type="button" data-close-modal>Отмена</button>
+    <div class="modal-foot mass-foot">
       <button class="btn" type="button" id="mass-save">Сохранить</button>
+      <button class="btn-link" type="button" data-close-modal>Отмена</button>
     </div>
   </div>
 </div>
@@ -2283,15 +2304,16 @@ function openRinfo(key){
     kick.textContent='Правило';
     h.textContent=r.name;
     sub.hidden=true;
-    go.textContent='Настроить правило';
+    go.textContent='К правилу';
     go.onclick=()=>{ closeTopModal(); openRule(r.id); };
   }else{
     const i=+p[1], d=DRIVERS[i]; t=effT(d);
     kick.textContent='Ограничения';
     h.textContent='Свои настройки';
     sub.hidden=true;
-    go.textContent='Открыть водителя';
-    go.onclick=()=>{ closeTopModal(); openDriver(i); };
+    /* своих настроек нет как сущности — идти некуда, просто закрываем */
+    go.textContent='Закрыть';
+    go.onclick=()=>closeTopModal();
   }
   body.innerHTML=tKv(t);
   openModal('rinfo-modal');
@@ -2374,6 +2396,8 @@ function renderAll(){ renderRules(); renderDriversB(); renderOut();
   if(curScreen==='rulecard') renderRuleDrivers(); }
 
 const massbar=document.getElementById('massbar'), massN=document.getElementById('mass-n');
+/* дательный падеж: «применим к 1 водителю», «к 3 водителям» */
+function pluralDat(n){return (n%10===1&&n%100!==11)?'водителю':'водителям';}
 function plural(n){const a=n%10,b=n%100;return (a===1&&b!==11)?'водитель':((a>=2&&a<=4)&&(b<10||b>=20))?'водителя':'водителей';}
 const visBoxes=()=>[...document.querySelectorAll('.pscreen.is-on [data-drv]')]
   .filter(x=>{const sec=x.closest('.screen[data-var]'); return !sec||sec.classList.contains('is-on');});
@@ -3939,23 +3963,30 @@ function ruleMatching(t){
   if(!t||tEmpty(t)) return null;
   return RULES.find(r=>!tEmpty(r.t)&&tDiff(t,r.t).length===0)||null;
 }
-let dpsJoin=null;
+let dpsJoin=null, dpsDone=null;
 function dpSaveClick(v){
   dpSync();
   if(dp.ruleId) return doSave();            /* правило выбрано — решать нечего */
   const m=ruleMatching(dp.t);
-  m?openJoinDecision(m):doSave();
+  if(!m) return doSave();
+  openJoinDecision(m,1,id=>{
+    if(id){ dp.ruleId=id; dp.edited=false; dp.t=clone(RULE(id).t); }
+    doSave();
+  });
 }
-function openJoinDecision(r){
-  dpsJoin=r.id; dpsSel='own';
+/* n — сколько водителей сохраняем, cb получает id правила или null */
+function openJoinDecision(r,n,cb){
+  dpsJoin=r.id; dpsSel='own'; dpsDone=cb;
   document.getElementById('dps-h').textContent='Такое правило уже есть';
   const nm=document.getElementById('dps-name');
   nm.hidden=true; document.querySelector('#dpsave-modal .modal-body').appendChild(nm);
+  const many=n>1;
   const opts=[
-    {id:'join', t:'Добавить в правило «'+r.name+'»',
-     s:'Дальше ограничения водителя будут меняться вместе с правилом'},
+    {id:'join', t:(many?'Добавить '+n+' '+plural(n)+' в правило «'+r.name+'»'
+                       :'Добавить в правило «'+r.name+'»'),
+     s:'Дальше ограничения будут меняться вместе с правилом'},
     {id:'own',  t:'Оставить свои настройки',
-     s:'Значения те же, но правило этого водителя не затронет'}];
+     s:'Значения те же, но правило их не затронет'}];
   document.getElementById('dps-list').innerHTML=opts.map(o=>
     '<button class="pk'+(o.id==='own'?' is-on':'')+'" type="button" data-v="'+o.id+'">'+
     '<span><span class="pt">'+o.t+'</span><span class="pv">'+o.s+'</span></span>'+
@@ -3968,9 +3999,9 @@ document.getElementById('dps-list').addEventListener('click',e=>{
   [...document.querySelectorAll('#dps-list .pk')].forEach(x=>x.classList.toggle('is-on',x===b));
 });
 document.getElementById('dps-ok').addEventListener('click',()=>{
-  const sel=dpsSel; closeTopModal();
-  if(sel==='join'&&dpsJoin){ dp.ruleId=dpsJoin; dp.edited=false; dp.t=clone(RULE(dpsJoin).t); }
-  doSave();
+  const sel=dpsSel, join=dpsJoin, done=dpsDone;
+  closeTopModal();
+  if(done) done(sel==='join'?join:null);
 });
 
 function doSave(){
@@ -3995,44 +4026,71 @@ function doSave(){
 }
 
 /* ---- массовое применение правила ---- */
-function massApply(){
-  const sel=visBoxes().filter(x=>x.checked).map(x=>+x.dataset.i);
-  if(!sel.length) return;
-  const opts=RULES.map(r=>({id:r.id,label:r.name,sub:tSummary(r.t)}));
-  opts.push({id:'__free',label:'Без ограничений',sub:'Снять все ограничения — заправки не будут проверяться'});
-  openPick('Применить правило к '+sel.length+' '+plural(sel.length), opts, v=>{
-    const had=sel.filter(i=>stateOf(DRIVERS[i])!=='free').length;
-    const apply=()=>{ sel.forEach(i=>land(DRIVERS[i],v)); renderAll(); clearSelection(); };
-    if(had) askConfirm('Заменим текущие ограничения',
-      'У '+had+' из '+sel.length+' выбранных ограничения уже настроены. '+
-      (v==='__free'?'Они будут сняты — заправки перестанут проверяться.':'Правило заменит их полностью.'), apply);
-    else apply();
-  });
-}
-document.getElementById('mass-restr-btn').addEventListener('click',massApply);
 const restrMass=createRestrictions(document.querySelector('#mass-modal [data-restr]'));
 stackify(restrMass,document.querySelector('#mass-modal .modal-body'),true);
 restrReady=true; deriveAllFlags();
-let massSel=[];
+let massSel=[], massRule=null;
+const massSelEl=document.getElementById('mass-rulesel');
+/* поле «Правило» ведёт себя как в карточке водителя: выбрал — поля заперты */
+function massPaint(){
+  const r=massRule?RULE(massRule):null, t=serialize(restrMass);
+  massSelEl.querySelector('[data-rulev]').textContent =
+    r?r.name:(tEmpty(t)?'Не выбрано':'Свои настройки');
+  massSelEl.querySelector('[data-ruleclear]').hidden = !r&&tEmpty(t);
+  restrMass.root.classList.toggle('restr-lock',!!r);
+}
+massSelEl.querySelector('.sel-btn').addEventListener('click',e=>{
+  e.stopPropagation();
+  const open=massSelEl.classList.contains('is-open'); dpCloseSel();
+  if(open) return;
+  massSelEl.querySelector('[data-ruleopts]').innerHTML=RULES.map(r=>
+    '<button class="pk'+(r.id===massRule?' is-on':'')+'" type="button" data-v="'+r.id+'">'+
+    '<span><span class="pt">'+r.name+'</span><span class="pv">'+tSummary(r.t)+'</span></span>'+
+    '<svg class="i i--sm pk-ch"><use href="#i-check"/></svg></button>').join('');
+  massSelEl.classList.add('is-open'); placeSelPop(massSelEl);
+  if(innerWidth<=760){ backdrop.classList.add('is-on'); document.body.style.overflow='hidden'; }
+});
+massSelEl.querySelector('.sel-pop').addEventListener('click',e=>e.stopPropagation());
+massSelEl.querySelector('[data-close]').addEventListener('click',dpCloseSel);
+massSelEl.querySelector('[data-ruleopts]').addEventListener('click',e=>{
+  const b=e.target.closest('.pk'); if(!b) return;
+  massRule=b.dataset.v; fillT(restrMass,clone(RULE(massRule).t));
+  dpCloseSel(); massPaint();
+});
+massSelEl.querySelector('[data-ruleclear]').addEventListener('click',e=>{
+  e.stopPropagation();
+  massRule=null; restrMass.reset(); syncStack(restrMass); massPaint();
+});
+['change','input','click'].forEach(ev=>document.querySelector('#mass-modal [data-restr]')
+  .addEventListener(ev,()=>setTimeout(massPaint,0),true));
+restrMass.onStackEdit=massPaint;
+
 function massOwn(){
   massSel=visBoxes().filter(x=>x.checked).map(x=>+x.dataset.i);
   if(!massSel.length) return;
   document.getElementById('mass-sub').textContent=
-    'Применим к '+massSel.length+' '+(massSel.length%10===1&&massSel.length%100!==11?'водителю':'водителям')+
-    ' и заменим их прежние ограничения';
-  restrMass.reset(); syncStack(restrMass); openModal('mass-modal');
+    'Применим к '+massSel.length+' '+pluralDat(massSel.length)+' и заменим их прежние ограничения';
+  massRule=null; restrMass.reset(); syncStack(restrMass); massPaint();
+  openModal('mass-modal');
 }
 document.getElementById('mass-own-btn').addEventListener('click',massOwn);
 document.getElementById('mass-m-own').addEventListener('click',()=>{massbar.classList.remove('is-open');massOwn();});
 document.getElementById('mass-save').addEventListener('click',()=>{
-  const t=serialize(restrMass), sel=massSel.slice();
-  closeTopModal();
-  if(!sel.length) return;
-  sel.forEach(i=>{ const d=DRIVERS[i];
-    d.rule=null; d.from=null; d.chg=null; d.t=tEmpty(t)?null:clone(t); });
-  renderAll(); clearSelection();
+  const sel=massSel.slice();
+  if(!sel.length){ closeTopModal(); return; }
+  const apply=id=>{
+    closeTopModal();
+    const t=serialize(restrMass);
+    sel.forEach(i=>{ const d=DRIVERS[i];
+      if(id){ land(d,id); }
+      else { d.rule=null; d.from=null; d.chg=null; d.t=tEmpty(t)?null:clone(t); }
+    });
+    renderAll(); clearSelection();
+  };
+  if(massRule) return apply(massRule);
+  const m=ruleMatching(serialize(restrMass));
+  m?openJoinDecision(m,sel.length,apply):apply(null);
 });
-document.getElementById('mass-m-rule').addEventListener('click',()=>{massbar.classList.remove('is-open');massApply();});
 
 /* ---- поля поиска: крестик очистки ---- */
 (function(){
