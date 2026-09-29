@@ -290,7 +290,7 @@ h1{font-size:36px;line-height:1.15;letter-spacing:-.02em;margin:0 0 12px;font-we
 .dtbl--tobe .drow{align-items:start;min-height:0}
 .dtbl--tobe .dwho{align-items:flex-start}
 .dtbl--tobe .dc-chk{padding-top:9px}
-.rlink{color:var(--text);cursor:pointer;border-bottom:1px dashed var(--muted2)}
+.rlink{color:var(--text);cursor:pointer;border-bottom:1px solid var(--muted2)}
 .rlink:hover{border-bottom-color:var(--text2)}
 .rcell{min-width:0;font-size:16px}
 .rcell .rsub2{display:block;font-size:13px;color:var(--muted);margin-top:3px}
@@ -759,6 +759,9 @@ html[data-var="a"] .only-b{display:none}
 .sheet-list button:hover{background:var(--field)}
 .sheet-list .is-red{color:#E8462F}
 [data-ruleopts] .pk{padding:12px 10px}
+/* правило — имя собственное, выделяем его и в поле, и в списке */
+[data-rulesel] .sel-btn .v{font-weight:600}
+[data-ruleopts] .pk .pt{font-weight:600}
 .btn-sec{background:var(--field);border:0;color:var(--blue);border-radius:12px;height:44px;
   padding:0 16px;font-size:16px;font-weight:500;cursor:pointer}
 .btn-sec:hover{background:var(--field-h)}
@@ -1092,6 +1095,10 @@ html[data-var="a"] .only-b{display:none}
 .pxy-edit{position:absolute;right:10px;top:50%;transform:translateY(-50%);z-index:2;
   border:0;background:none;color:var(--text2);padding:6px;cursor:pointer;display:flex}
 .pxy-edit:hover{color:var(--text)}
+/* у пустых лимитов — напоминание про потолок сервиса */
+.pxy-warn{position:absolute;right:44px;top:50%;transform:translateY(-50%);z-index:2;
+  color:var(--warn);display:flex;cursor:help}
+.pxy-warn[hidden]{display:none}
 .cnt-lbl{display:block;font-size:13px;color:var(--muted)}
 /* ---- способы настройки блокировки: иконка, чекбокс, чип, политика ---- */
 .blk-policy,.blk-head{display:none}
@@ -1272,7 +1279,7 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
   .stack .row .row-sep,.stack .row .cell-check{display:none}
   .stack .row>.lim-stack,.stack .row>.sched-cell{display:none}
   .stack .row>.sel,.stack .row>.pxy,
-  .stack .row>.num--sm{flex:0 0 var(--ctl);min-width:0}
+  .stack .row>.num--sm{flex:0 0 calc(var(--ctl) + 64px);min-width:0}
   /* все поля одной высоты с селектом правила */
   .stack .row>.pxy,.stack .row>.num--sm{height:56px;display:flex;
     flex-direction:column;justify-content:center;padding-top:0;padding-bottom:0}
@@ -1300,7 +1307,7 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
   .stack--always .row .row-sep,.stack--always .row .cell-check{display:none}
   .stack--always .row>.lim-stack,.stack--always .row>.sched-cell{display:none}
   .stack--always .row>.sel,.stack--always .row>.pxy,
-  .stack--always .row>.num--sm{flex:0 0 var(--ctl);min-width:0}
+  .stack--always .row>.num--sm{flex:0 0 calc(var(--ctl) + 64px);min-width:0}
   /* все поля одной высоты с селектом правила */
   .stack--always .row>.pxy,.stack--always .row>.num--sm{height:56px;display:flex;
     flex-direction:column;justify-content:center;padding-top:0;padding-bottom:0}
@@ -3474,6 +3481,11 @@ function stackify(api,host,narrow){
     const px=document.createElement('div');
     px.className='fld fld--flat pxy'; px.dataset.pxy=a[0];
     px.innerHTML='<label>'+a[1]+'</label><span class="pxy-v" data-pxyv>—</span>'+
+      (a[0]==='limits'
+        ? '<span class="pxy-warn" data-pxywarn hidden data-tip="Даже без ваших лимитов заправки '+
+          'ограничены со стороны сервиса: до 100 000 ₽ в день и до 1 000 000 ₽ в неделю на водителя. '+
+          'Это защита от фрода, снять её нельзя."><svg class="i i--sm"><use href="#i-warn"/></svg></span>'
+        : '')+
       '<button class="clear" type="button" data-pxyclear aria-label="Сбросить"><svg class="i i--xs"><use href="#i-x"/></svg></button>'+
       '<button class="pxy-edit" type="button" data-pxyedit aria-label="Настроить"><svg class="i i--sm"><use href="#i-edit"/></svg></button>';
     row.insertBefore(px,row.querySelector('.cell-check'));
@@ -3607,6 +3619,8 @@ function syncStack(api){
     if(px){
       px.querySelector('[data-pxyv]').textContent=row.querySelector('[data-msum]').textContent;
       px.querySelector('[data-pxyclear]').style.visibility=row.classList.contains('is-off')?'hidden':'visible';
+      const wn=px.querySelector('[data-pxywarn]');       /* лимиты не заданы — напоминаем про потолок */
+      if(wn) wn.hidden=!row.classList.contains('is-off');
     }
   });
 }
@@ -4030,9 +4044,11 @@ document.getElementById('dp-back').addEventListener('click',()=>showScreen(dpBac
 let dpsSel='own', dpsVar='b';
 function dpChanged(){ return dpSnap()!==dpBase; }
 /* набрал руками ровно то, что уже описано правилом */
+/* совпадает набор ограничений; галочка «сообщать» в сравнении не участвует */
+const tValKey=t=>JSON.stringify(T_KEYS.map(k=>(t&&t[k]&&t[k].v)?t[k].v:null));
 function ruleMatching(t){
   if(!t||tEmpty(t)) return null;
-  return RULES.find(r=>!tEmpty(r.t)&&tDiff(t,r.t).length===0)||null;
+  return RULES.find(r=>!tEmpty(r.t)&&tValKey(r.t)===tValKey(t))||null;
 }
 let dpsJoin=null, dpsDone=null;
 function dpSaveClick(v){
