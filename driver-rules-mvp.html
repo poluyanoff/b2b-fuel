@@ -1182,6 +1182,9 @@ html[data-var="a"] #page-newdriver #dp-personal{display:none}
 .pick-empty{padding:26px 4px 18px;text-align:center}
 .pe-t{font-size:18px;font-weight:700;font-family:var(--font-h);margin-bottom:8px}
 .pe-s{font-size:15px;line-height:1.45;color:var(--text2);max-width:360px;margin:0 auto}
+.pe-new{margin-top:14px;font-size:16px}
+/* снятие ограничений — отдельным пунктом под списком правил */
+.pick--free{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
 /* демо-переключатель состояний — только пока модалка открыта */
 .demo-sw{position:absolute;left:50%;transform:translateX(-50%);top:16px;z-index:2;
   display:flex;align-items:center;gap:6px;background:rgba(16,20,26,.78);
@@ -1985,12 +1988,13 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
       <div class="pick-empty" id="massrule-empty" hidden>
         <div class="pe-t">Правил пока нет</div>
         <div class="pe-s">Правило — набор ограничений, который назначают сразу нескольким водителям. Создайте первое, и оно появится здесь.</div>
+        <button class="lnk pe-new" type="button" id="massrule-new">Создать правило</button>
       </div>
+      <div class="pick pick--free" id="massrule-free"></div>
     </div>
     <div class="modal-foot modal-foot--right">
       <button class="btn-link" type="button" data-close-modal>Отмена</button>
       <button class="btn" type="button" id="massrule-ok">Применить</button>
-      <button class="btn" type="button" id="massrule-new" hidden>Создать правило</button>
     </div>
   </div>
 </div>
@@ -4129,19 +4133,19 @@ function massRules(){
     ({id:'demo'+k, name:n, t:clone(RULES[k%RULES.length].t)}));
   return RULES.concat(DEMO_RULES);
 }
+const pkRow=(id,name,sub)=>'<button class="pk'+(id===massPick?' is-on':'')+'" type="button" data-v="'+id+'">'+
+  '<span><span class="pt">'+name+'</span><span class="pv">'+sub+'</span></span>'+
+  '<svg class="i i--sm pk-ch"><use href="#i-check"/></svg></button>';
 function massRuleFill(){
   const list=massRules(), has=list.length>0;
   const box=document.getElementById('massrule-list');
   box.hidden=!has;
   document.getElementById('massrule-empty').hidden=has;
-  document.getElementById('massrule-ok').hidden=!has;
-  document.getElementById('massrule-new').hidden=has;
-  if(massPick&&!list.some(r=>r.id===massPick)) massPick=null;
-  if(!massPick&&has) massPick=list[0].id;
-  box.innerHTML=list.map(r=>
-    '<button class="pk'+(r.id===massPick?' is-on':'')+'" type="button" data-v="'+r.id+'">'+
-    '<span><span class="pt">'+r.name+'</span><span class="pv">'+tSummary(r.t)+'</span></span>'+
-    '<svg class="i i--sm pk-ch"><use href="#i-check"/></svg></button>').join('');
+  if(massPick&&massPick!=='__free'&&!list.some(r=>r.id===massPick)) massPick=null;
+  if(!massPick) massPick=has?list[0].id:'__free';
+  box.innerHTML=list.map(r=>pkRow(r.id,r.name,tSummary(r.t))).join('');
+  document.getElementById('massrule-free').innerHTML=
+    pkRow('__free','Без ограничений','Снять все ограничения — заправки не будут проверяться');
   document.querySelectorAll('#mass-demo [data-demo]')
     .forEach(b=>b.classList.toggle('is-on',b.dataset.demo===massDemo));
 }
@@ -4158,10 +4162,10 @@ document.getElementById('mass-rule-btn').addEventListener('click',massRuleOpen);
 document.getElementById('mass-m-rule').addEventListener('click',()=>{
   massbar.classList.remove('is-open'); massRuleOpen();
 });
-document.getElementById('massrule-list').addEventListener('click',e=>{
+document.getElementById('massrule-modal').addEventListener('click',e=>{
   const b=e.target.closest('.pk'); if(!b) return;
   massPick=b.dataset.v;
-  [...document.querySelectorAll('#massrule-list .pk')].forEach(x=>x.classList.toggle('is-on',x===b));
+  [...document.querySelectorAll('#massrule-modal .pk')].forEach(x=>x.classList.toggle('is-on',x===b));
 });
 document.getElementById('mass-demo').addEventListener('click',e=>{
   const b=e.target.closest('[data-demo]'); if(!b) return;
@@ -4175,9 +4179,11 @@ document.getElementById('massrule-ok').addEventListener('click',()=>{
   /* у части выбранных ограничения уже есть — предупреждаем, что заменим */
   const had=sel.filter(i=>stateOf(DRIVERS[i])!=='free').length;
   if(!had) return write();
-  askConfirm('Заменим текущие ограничения',
-    'У '+had+' из '+sel.length+' выбранных ограничения уже настроены. Правило заменит их полностью.',
-    write,'Заменить');
+  const free=id==='__free';
+  askConfirm(free?'Снимем ограничения':'Заменим текущие ограничения',
+    'У '+had+' из '+sel.length+' выбранных ограничения уже настроены. '+
+    (free?'Они будут сняты — заправки перестанут проверяться.':'Правило заменит их полностью.'),
+    write, free?'Снять':'Заменить');
 });
 
 /* ---- поля поиска: крестик очистки ---- */
