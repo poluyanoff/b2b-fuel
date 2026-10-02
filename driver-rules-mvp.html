@@ -1179,10 +1179,11 @@ html[data-var="a"] #page-newdriver #dp-personal{display:none}
 .restr-lock .tbl .row,.restr-lock [data-flags]{opacity:.6}
 /* список правил в модалке: прокручивается, шапка и подвал на месте */
 .pick--scroll{max-height:46vh;overflow:auto;margin:0 -4px;padding:2px 4px}
-.pick-empty{padding:26px 4px 18px;text-align:center}
+.pick-empty{padding:28px 24px 26px;text-align:center;background:var(--field);border-radius:18px}
 .pe-t{font-size:18px;font-weight:700;font-family:var(--font-h);margin-bottom:8px}
 .pe-s{font-size:15px;line-height:1.45;color:var(--text2);max-width:360px;margin:0 auto}
-.pe-new{margin-top:14px;font-size:16px}
+.pe-new{margin-top:18px;background:#fff}
+.pe-new:hover{background:var(--field-h)}
 /* снятие ограничений — первым пунктом, отчёркнуто от правил */
 .pk--free{border-bottom:1px solid var(--line);border-radius:14px 14px 0 0;margin-bottom:6px}
 /* демо-переключатель состояний — только пока модалка открыта */
@@ -1988,11 +1989,11 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
       <div class="pick-empty" id="massrule-empty" hidden>
         <div class="pe-t">Правил пока нет</div>
         <div class="pe-s">Правило — набор ограничений, который назначают сразу нескольким водителям. Создайте первое, и оно появится здесь.</div>
-        <button class="lnk pe-new" type="button" id="massrule-new">Создать правило</button>
+        <button class="btn-sec pe-new" type="button" id="massrule-new">Создать правило</button>
       </div>
     </div>
     <div class="modal-foot modal-foot--right">
-      <button class="btn-link" type="button" data-close-modal>Отмена</button>
+      <button class="btn-link" type="button" data-close-modal>Закрыть</button>
       <button class="btn" type="button" id="massrule-ok">Применить</button>
     </div>
   </div>
