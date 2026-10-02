@@ -1183,8 +1183,8 @@ html[data-var="a"] #page-newdriver #dp-personal{display:none}
 .pe-t{font-size:18px;font-weight:700;font-family:var(--font-h);margin-bottom:8px}
 .pe-s{font-size:15px;line-height:1.45;color:var(--text2);max-width:360px;margin:0 auto}
 .pe-new{margin-top:14px;font-size:16px}
-/* снятие ограничений — отдельным пунктом под списком правил */
-.pick--free{border-top:1px solid var(--line);margin-top:8px;padding-top:6px}
+/* снятие ограничений — первым пунктом, отчёркнуто от правил */
+.pk--free{border-bottom:1px solid var(--line);border-radius:14px 14px 0 0;margin-bottom:6px}
 /* демо-переключатель состояний — только пока модалка открыта */
 .demo-sw{position:absolute;left:50%;transform:translateX(-50%);top:16px;z-index:2;
   display:flex;align-items:center;gap:6px;background:rgba(16,20,26,.78);
@@ -1990,7 +1990,6 @@ html[data-var="c"] #sbar-body .tbl .row>.rchips{flex:1 1 100%;margin-top:8px}
         <div class="pe-s">Правило — набор ограничений, который назначают сразу нескольким водителям. Создайте первое, и оно появится здесь.</div>
         <button class="lnk pe-new" type="button" id="massrule-new">Создать правило</button>
       </div>
-      <div class="pick pick--free" id="massrule-free"></div>
     </div>
     <div class="modal-foot modal-foot--right">
       <button class="btn-link" type="button" data-close-modal>Отмена</button>
@@ -4133,19 +4132,19 @@ function massRules(){
     ({id:'demo'+k, name:n, t:clone(RULES[k%RULES.length].t)}));
   return RULES.concat(DEMO_RULES);
 }
-const pkRow=(id,name,sub)=>'<button class="pk'+(id===massPick?' is-on':'')+'" type="button" data-v="'+id+'">'+
+const pkRow=(id,name,sub,cls)=>'<button class="pk'+(cls?' '+cls:'')+(id===massPick?' is-on':'')+
+  '" type="button" data-v="'+id+'">'+
   '<span><span class="pt">'+name+'</span><span class="pv">'+sub+'</span></span>'+
   '<svg class="i i--sm pk-ch"><use href="#i-check"/></svg></button>';
 function massRuleFill(){
   const list=massRules(), has=list.length>0;
-  const box=document.getElementById('massrule-list');
-  box.hidden=!has;
   document.getElementById('massrule-empty').hidden=has;
   if(massPick&&massPick!=='__free'&&!list.some(r=>r.id===massPick)) massPick=null;
   if(!massPick) massPick=has?list[0].id:'__free';
-  box.innerHTML=list.map(r=>pkRow(r.id,r.name,tSummary(r.t))).join('');
-  document.getElementById('massrule-free').innerHTML=
-    pkRow('__free','Без ограничений','Снять все ограничения — заправки не будут проверяться');
+  /* «без ограничений» идёт первым и прокручивается вместе со списком */
+  document.getElementById('massrule-list').innerHTML=
+    pkRow('__free','Без ограничений','Снять все ограничения — заправки не будут проверяться','pk--free')+
+    list.map(r=>pkRow(r.id,r.name,tSummary(r.t))).join('');
   document.querySelectorAll('#mass-demo [data-demo]')
     .forEach(b=>b.classList.toggle('is-on',b.dataset.demo===massDemo));
 }
