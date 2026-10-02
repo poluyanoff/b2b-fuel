@@ -4139,10 +4139,12 @@ const pkRow=(id,name,sub,cls)=>'<button class="pk'+(cls?' '+cls:'')+(id===massPi
 function massRuleFill(){
   const list=massRules(), has=list.length>0;
   document.getElementById('massrule-empty').hidden=has;
+  /* применять нечего, пока нет ни одного правила */
+  document.getElementById('massrule-ok').hidden=!has;
   if(massPick&&massPick!=='__free'&&!list.some(r=>r.id===massPick)) massPick=null;
-  if(!massPick) massPick=has?list[0].id:'__free';
+  if(!has) massPick=null; else if(!massPick) massPick=list[0].id;
   /* «без ограничений» идёт первым и прокручивается вместе со списком */
-  document.getElementById('massrule-list').innerHTML=
+  document.getElementById('massrule-list').innerHTML=!has?'':
     pkRow('__free','Без ограничений','Снять все ограничения — заправки не будут проверяться','pk--free')+
     list.map(r=>pkRow(r.id,r.name,tSummary(r.t))).join('');
   document.querySelectorAll('#mass-demo [data-demo]')
